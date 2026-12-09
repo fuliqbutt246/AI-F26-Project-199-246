@@ -33,7 +33,7 @@ flowchart TD
     B --> C{"Which agent type?"}
     C -- "Reflex" --> D["Decide: apply simple if-then rules"]
     C -- "Goal-based" --> E["Decide: pick nearest victim as goal"]
-    C -- "A* search" --> F["Decide: plan shortest safe path"]
+    C -- "A-star search" --> F["Decide: plan shortest safe path"]
     C -- "Random" --> G["Decide: choose a random move"]
     D --> H["Act: move, rescue victim, update score"]
     E --> H
@@ -43,6 +43,9 @@ flowchart TD
     I -- "No" --> B
     I -- "Yes" --> J["Show scoreboard and save results to CSV"]
 ```
+
+
+   
 
 ## Tools and Libraries
 
