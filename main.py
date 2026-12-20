@@ -14,7 +14,7 @@ COLORS = {
     "V": (60, 200, 90),    # victim
     "F": (240, 90, 40),    # fire (hazard)
 }
-AGENT_COLORS = [(30, 100, 220), (150, 60, 200)]
+AGENT_COLORS = [(30, 100, 220), (230, 190, 40), (150, 60, 200)]
 
 
 def load_map(path):
@@ -91,6 +91,21 @@ class RandomAgent(Agent):
         return random.choice(list(neighbors(grid, self.pos)))
 
 
+class ReflexAgent(Agent):
+    """Simple reflex agent: looks only at its 4 neighbouring cells, no planning."""
+    name = "Reflex"
+
+    def choose_move(self, grid):
+        options = list(neighbors(grid, self.pos))
+        # Rule 1: a victim right next to me -> go there
+        for cell in options:
+            if grid[cell[0]][cell[1]] == "V":
+                return cell
+        # Rule 2: avoid fire, then move to any safe neighbour
+        safe = [cell for cell in options if grid[cell[0]][cell[1]] != "F"]
+        return random.choice(safe if safe else options)
+
+
 class GoalAgent(Agent):
     name = "Goal-based"
 
@@ -131,14 +146,12 @@ def draw_scoreboard(screen, font, agents, width, map_height, finished):
             text += " | DONE"
         label = font.render(text, True, AGENT_COLORS[i % len(AGENT_COLORS)])
         screen.blit(label, (10, map_height + 8 + i * ROW_H))
-    # white text so it stays readable on the dark bar
-    return panel_h
 
 
 def main():
     grid = load_map("maps/map1.txt")
     start = find_start(grid)
-    agents = [RandomAgent(start), GoalAgent(start)]
+    agents = [RandomAgent(start), ReflexAgent(start), GoalAgent(start)]
 
     pygame.init()
     width = len(grid[0]) * CELL
