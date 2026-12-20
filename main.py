@@ -1,14 +1,16 @@
+import heapq
 import random
 from collections import deque
 
 import pygame
 
-CELL = 36         # size of one square in pixels
+CELL = 30         # size of one square in pixels
 GAP = 10          # space between the maps
 TITLE_H = 28      # height of the name bar above each map
 ROW_H = 28        # height of one scoreboard row
 MAX_STEPS = 300
 MOVE_DELAY = 150  # milliseconds between moves
+FIRE_COST = 6     # one step (1) plus the fire penalty (5)
 
 COLORS = {
     "#": (60, 60, 60),     # wall
@@ -16,7 +18,7 @@ COLORS = {
     "V": (60, 200, 90),    # victim
     "F": (240, 90, 40),    # fire (hazard)
 }
-AGENT_COLORS = [(30, 100, 220), (230, 190, 40), (150, 60, 200)]
+AGENT_COLORS = [(30, 100, 220), (230, 190, 40), (150, 60, 200), (40, 190, 170)]
 
 
 def load_map(path):
@@ -62,6 +64,34 @@ def first_step_to_nearest_victim(grid, start, avoid_fire):
                 continue
             came_from[nxt] = cur
             queue.append(nxt)
+    return None
+
+
+def astar(grid, start, goal):
+    """A* search: returns (next cell, total cost) of the cheapest path, or None."""
+
+    def heuristic(p):
+        return abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+
+    heap = [(heuristic(start), 0, start)]
+    came_from = {start: None}
+    best_cost = {start: 0}
+    while heap:
+        _, cost, cur = heapq.heappop(heap)
+        if cur == goal:
+            total = cost
+            while came_from[cur] != start:
+                cur = came_from[cur]
+            return cur, total
+        if cost > best_cost[cur]:
+            continue
+        for nxt in neighbors(grid, cur):
+            step = FIRE_COST if grid[nxt[0]][nxt[1]] == "F" else 1
+            new_cost = cost + step
+            if new_cost < best_cost.get(nxt, 10 ** 9):
+                best_cost[nxt] = new_cost
+                came_from[nxt] = cur
+                heapq.heappush(heap, (new_cost + heuristic(nxt), new_cost, nxt))
     return None
 
 
@@ -128,17 +158,33 @@ class GoalAgent(Agent):
         return move if move is not None else self.pos
 
 
+class AStarAgent(Agent):
+    """Search-based agent: picks the victim with the cheapest path, fire cost included."""
+    name = "A*"
+
+    def choose_move(self):
+        victims = [
+            (r, c)
+            for r, row in enumerate(self.grid)
+            for c, ch in enumerate(row)
+            if ch == "V"
+        ]
+        best = None
+        for victim in victims:
+            result = astar(self.grid, self.pos, victim)
+            if result is not None and (best is None or result[1] < best[1]):
+                best = result
+        return best[0] if best is not None else self.pos
+
+
 def draw_world(screen, font, agent, color, x0):
-    # name bar
     title = font.render(agent.name, True, color)
     screen.blit(title, (x0 + 4, 4))
-    # this agent's own map
     for r, row in enumerate(agent.grid):
         for c, ch in enumerate(row):
             rect = pygame.Rect(x0 + c * CELL, TITLE_H + r * CELL, CELL, CELL)
             pygame.draw.rect(screen, COLORS.get(ch, (230, 230, 230)), rect)
             pygame.draw.rect(screen, (150, 150, 150), rect, 1)
-    # the agent itself
     r, c = agent.pos
     center = (x0 + c * CELL + CELL // 2, TITLE_H + r * CELL + CELL // 2)
     pygame.draw.circle(screen, color, center, CELL // 3)
@@ -162,6 +208,7 @@ def main():
         RandomAgent(base_grid, start),
         ReflexAgent(base_grid, start),
         GoalAgent(base_grid, start),
+        AStarAgent(base_grid, start),
     ]
 
     pygame.init()
