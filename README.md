@@ -1,4 +1,4 @@
-# Rescue Arena
+x# Rescue Arena
 
 A 2D Pygame project where four different kinds of AI agents (Random, Reflex, Goal-based and A* search) each try to rescue victims on the same disaster map. A live scoreboard compares how well each strategy performs.
 
@@ -22,7 +22,7 @@ Every agent gets its own copy of the same map, so the comparison is fair. All ag
 
 ## Map legend
 
-The map is a plain text file in the `maps` folder.
+The maps are plain text files in the `maps` folder.
 
 | Symbol | Meaning |
 | ------ | ------- |
@@ -38,21 +38,21 @@ You can make your own map by copying `maps/map1.txt`. Keep it surrounded by `#` 
 
 You need Python 3 installed.
 
-```
-git clone https://github.com/fuliqbutt246/AI-F26-Project-199-246.git
-cd AI-F26-Project-199-246
-pip install -r requirements.txt
-python main.py
-```
+    git clone https://github.com/fuliqbutt246/AI-F26-Project-199-246.git
+    cd AI-F26-Project-199-246
+    pip install -r requirements.txt
+    python main.py
 
 A window opens with four maps side by side and a scoreboard at the bottom. Close the window to quit.
+
+To use another map: `python main.py maps/map2.txt`
 
 Note: this project uses `pygame-ce` (a maintained version of Pygame that also installs on newer Python versions). The code still uses `import pygame`.
 
 ## Project files
 
 - `main.py` - the game, the agents and the scoreboard
-- `maps/map1.txt` - the map
+- `maps/map1.txt` and `maps/map2.txt` - the maps
 - `requirements.txt` - Python dependencies
 - `PROPOSAL.md` - the project proposal
 
