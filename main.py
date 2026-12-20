@@ -1,3 +1,4 @@
+import sys
 import heapq
 import random
 from collections import deque
@@ -202,7 +203,8 @@ def draw_scoreboard(screen, font, agents, top, width):
 
 
 def main():
-    base_grid = load_map("maps/map1.txt")
+    map_path = sys.argv[1] if len(sys.argv) > 1 else "maps/map1.txt"
+    base_grid = load_map(map_path)
     start = find_start(base_grid)
     agents = [
         RandomAgent(base_grid, start),
