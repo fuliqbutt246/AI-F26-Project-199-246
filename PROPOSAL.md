@@ -63,11 +63,11 @@ flowchart TD
 | Milestone | Goal                                                              | Owner    |
 | --------- | ----------------------------------------------------------------- | -------- |
 | 1         | Pygame grid with map loading and one agent moving                 | Falaq    |
-| 2         | Reflex, Goal-based and Random agents with scoring                 | Falaq    |
+| 2         | Reflex, Goal-based and Random agents with scoring                 | Ahmad   |
 | 3         | A* and Model-based agents, spreading fire, scoreboard             | Falaq    |
 | 4         | Second map, choosing a map from the command line                  | Ahmad    |
 | 5         | Large map, benchmark with CSV and chart, custom agent option      | Falaq    |
-| 6         | README, testing on a fresh clone, demo practice                   | Everyone |
+| 6         | README, testing on a fresh clone, demo practice                   | Ahmad |
 
 ## Risks
 
