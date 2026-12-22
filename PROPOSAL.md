@@ -1,69 +1,61 @@
-# Rescue Arena (Pygame)
-
-## Team
-
-| Name        | Roll Number    | GitHub                          |
-| ----------- | -------------- | ------------------------------- |
-| Ahmad Raza  | 24014119-199   | https://github.com/ar7446172        |
-| Falaq Butt  | 24014119-246   | https://github.com/fuliqbutt246 |
-
 ## Idea
 
-**One sentence:** Rescue Arena is a 2D Pygame game where four different kinds of agents (a simple reflex agent, a goal-based agent, an A* search agent and a random baseline) compete on the same disaster map to rescue as many people as possible, while a scoreboard compares their strategies.
+**One sentence:** Rescue Arena is a 2D Pygame game where five kinds of AI agents (Random, Reflex, Model-based, Goal-based and A* search), plus an optional user-written agent, compete on the same disaster map to rescue victims while fire spreads, and a scoreboard, CSV files and a chart compare their strategies.
 
-**Who uses it and why:** Students learning AI, and their instructors, who find it hard to see how different agent types actually behave from definitions alone. In Rescue Arena they can watch every agent face exactly the same map and compare scores, steps taken and the choices each one made, so the difference between reflex, goal-based and search-based thinking becomes easy to see.
+**Who uses it and why:** Students learning AI, and their instructors, who find it hard to see how different agent types behave from definitions alone. In Rescue Arena every agent faces exactly the same map and the same spreading fire, so the difference between reflex, memory-based, goal-based and search-based thinking becomes easy to see and measure.
 
 ## Agent Design
 
-**What it perceives (input):** Each agent sees the game world around it: the cells next to it, walls, hazards (fire cells that cost points) and the positions of victims. The reflex agent sees only its neighbouring cells, while the goal-based and A* agents can see the whole grid. The map itself is loaded from a small text file, so every agent faces the same layout.
+**What it perceives (input):** Each agent sees its world: walls, fire cells (which cost points), victims and its own position. The Reflex agent sees only its 4 neighbouring cells, the Model-based agent also remembers where it has been, and the Goal-based and A* agents see the whole map. The map is loaded from a text file, and the world changes because the fire spreads every few steps.
 
 **How it decides:** Each agent type uses a different strategy:
-- Reflex agent: simple if-then rules (if a victim is next to me, rescue it; if a hazard is ahead, turn; otherwise keep moving).
-- Goal-based agent: always picks the nearest victim as its goal and moves towards it.
-- A* search agent: plans the shortest safe path to a victim, avoiding walls and hazards, and re-plans when the map changes.
-- Random baseline: moves randomly, so the other agents have something to be compared with.
+- Random: moves to a random neighbouring cell (baseline).
+- Reflex: simple if-then rules (a victim next to me, go there; otherwise avoid fire and move).
+- Model-based: like Reflex, but remembers visited cells and prefers new ones.
+- Goal-based: picks the nearest victim and finds the shortest path with breadth-first search, avoiding fire.
+- A* search: finds the cheapest path to each victim, counting the cost of fire, and re-plans at every step because the fire spreads.
 
-**What it does (output / action):** Agents move one cell per turn, rescue victims, lose points on hazards, and the game updates each agent's score. At the end a scoreboard shows rescued victims, steps taken and total score for every agent, and the results are saved to a CSV file.
+**What it does (output / action):** Agents move one cell per step and rescue victims, and the game updates each score (-1 per step, +10 per rescue, -5 on fire). The live window shows a scoreboard. A separate benchmark runs every agent many times on every map and saves results as CSV files and a bar chart.
 
 ### Diagram
 
 ```mermaid
 flowchart TD
-    A["Start game: load map and place 4 agents"] --> B["Perceive: each agent reads the world around it"]
+    A["Start: load map and place all agents"] --> B["Perceive: each agent reads the world around it"]
     B --> C{"Which agent type?"}
-    C -- "Reflex" --> D["Decide: apply simple if-then rules"]
-    C -- "Goal-based" --> E["Decide: pick nearest victim as goal"]
-    C -- "A-star search" --> F["Decide: plan shortest safe path"]
-    C -- "Random" --> G["Decide: choose a random move"]
-    D --> H["Act: move, rescue victim, update score"]
-    E --> H
-    F --> H
-    G --> H
-    H --> I{"All victims rescued or time up?"}
-    I -- "No" --> B
-    I -- "Yes" --> J["Show scoreboard and save results to CSV"]
+    C -- "Random" --> D["Decide: choose a random move"]
+    C -- "Reflex" --> E["Decide: apply if-then rules on 4 neighbours"]
+    C -- "Model-based" --> F["Decide: rules plus memory of visited cells"]
+    C -- "Goal-based" --> G["Decide: BFS path to nearest victim"]
+    C -- "A-star search" --> H["Decide: cheapest path, fire cost included"]
+    D --> I["Act: move, rescue victim, update score"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J["World changes: fire may spread"]
+    J --> K{"All victims rescued or step limit reached?"}
+    K -- "No" --> B
+    K -- "Yes" --> L["Show scoreboard and save results to CSV and chart"]
 ```
-
-
-   
 
 ## Tools and Libraries
 
-| Need              | What we will use                                   |
-| ----------------- | -------------------------------------------------- |
-| Getting data      | Map loaded from a text file in Python              |
-| Processing        | NumPy and Pandas for the grid and scores           |
-| Decision making   | Rules, nearest-goal search and A* search           |
-| Output            | Pygame window with a live scoreboard and a CSV file |
+| Need              | What we will use                                              |
+| ----------------- | ------------------------------------------------------------- |
+| Getting data      | Maps loaded from text files in Python                         |
+| Processing        | Python standard library (heapq, collections) for the searches |
+| Decision making   | Rules, memory, breadth-first search and A* search             |
+| Output            | Pygame window with a live scoreboard, CSV files and a chart   |
 
-**How to run it:** After cloning the repository, run `pip install -r requirements.txt` and then `python main.py`.
+**How to run it:** After cloning the repository, run `pip install -r requirements.txt`, then `python main.py` for the live window and `python benchmark.py` for the CSV files and chart.
 
 ## Constraints Check
 
 - [x] Runs from a Python script on a local computer
 - [x] Does not use n8n, Zapier, GitHub Actions or a hosting service
-- [x] Setup steps will be in the README and `requirements.txt` is included
-- [x] No API keys are committed (`.env` is in `.gitignore`, `.env.example` is included)
+- [x] Setup steps are in the README and `requirements.txt` is included
+- [x] No API keys are used or committed
 - [x] Can be shown working in about five minutes
 
 ## Plan
@@ -71,14 +63,16 @@ flowchart TD
 | Milestone | Goal                                                              | Owner    |
 | --------- | ----------------------------------------------------------------- | -------- |
 | 1         | Pygame grid with map loading and one agent moving                 | Falaq    |
-| 2         | Reflex, goal-based and random agents with scoring                 | Ahmad    |
-| 3         | A* search agent, hazards and the scoreboard with CSV output       | Falaq    |
-| 4         | README, testing on a fresh clone, demo practice                   | Everyone |
+| 2         | Reflex, Goal-based and Random agents with scoring                 | Falaq    |
+| 3         | A* and Model-based agents, spreading fire, scoreboard             | Falaq    |
+| 4         | Second map, choosing a map from the command line                  | Ahmad    |
+| 5         | Large map, benchmark with CSV and chart, custom agent option      | Falaq    |
+| 6         | README, testing on a fresh clone, demo practice                   | Everyone |
 
 ## Risks
 
-| What could go wrong                          | What we will do about it                                    |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| We run out of time                           | Build a small 10x10 map first and cut extra features first  |
-| A* agent is harder than expected             | Keep the other three agents working and add A* last         |
-| Pygame fails to install on someone's computer | Test on a fresh clone early and document the exact steps    |
+| What could go wrong                           | What we will do about it                                       |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| We run out of time                            | Keep a working version on main and add features on branches    |
+| Pygame fails to install on someone's computer | Use pygame-ce, test on a fresh clone and document the steps    |
+| Agents with randomness give different results | Use a fixed seed in the benchmark and average over 20 runs     |
